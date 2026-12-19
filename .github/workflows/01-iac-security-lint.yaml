@@ -1,0 +1,68 @@
+name: 01 - IaC & Python Compliance Gate
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'terraform/**'
+      - 'python-automation/**'
+      - '.github/workflows/01-iac-security-lint.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'terraform/**'
+      - 'python-automation/**'
+
+jobs:
+  python-audit-and-tests:
+    name: Python Automation & PCI Scanner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install -r python-automation/requirements.txt
+
+      - name: Run Pytest unit tests
+        run: PYTHONPATH=python-automation pytest -v python-automation/tests/
+
+      - name: Run OpenStack Quota Capacity Simulation
+        run: python3 python-automation/openstack_quota_auditor.py
+
+      - name: Run Custom PCI-DSS & RBI Static Scanner
+        run: python3 python-automation/pci_compliance_scanner.py terraform
+
+  terraform-validate-and-sec:
+    name: Terraform Lint, Validate & Checkov
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.9.8'
+          terraform_wrapper: false
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive terraform/
+
+      - name: Terraform Init & Validate (Prod Banking)
+        working-directory: terraform/environments/prod-banking
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Run Checkov IaC Security Scan
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: terraform/
+          framework: terraform
+          soft_fail: false

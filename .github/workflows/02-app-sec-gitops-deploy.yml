@@ -1,0 +1,76 @@
+name: 02 - OpenShift DevSecOps & GitOps Validation
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app/**'
+      - 'openshift-gitops/**'
+      - '.github/workflows/02-app-sec-gitops-deploy.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'app/**'
+      - 'openshift-gitops/**'
+
+jobs:
+  app-test-and-trivy-scan:
+    name: Microservice Test & Trivy Container Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Banking API Unit Tests
+        working-directory: app
+        run: |
+          pip install -r requirements.txt
+          pytest -v
+
+      - name: Build OpenShift-Hardened Container Image
+        run: docker build -t payment-service:${{ github.sha }} ./app
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 'payment-service:${{ github.sha }}'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL'
+
+  openshift-helm-and-opa-gate:
+    name: Helm Lint & OPA PCI-DSS Policy Check
+    runs-on: ubuntu-latest
+    needs: app-test-and-trivy-scan
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v3.16.2'
+
+      - name: Install OPA Conftest
+        run: |
+          curl -sL https://github.com | tar xz
+          sudo mv conftest /usr/local/bin/
+
+      - name: Lint OpenShift Helm Chart
+        run: helm lint openshift-gitops/charts/payment-service
+
+      - name: Render Manifests & Enforce PCI-DSS OPA Policies
+        run: |
+          helm template payment-service openshift-gitops/charts/payment-service > rendered-manifests.yaml
+          conftest test rendered-manifests.yaml -p openshift-gitops/policies
+
+      - name: Verify ArgoCD Application Manifest Syntax
+        run: |
+          python3 -c "import yaml; yaml.safe_load(open('openshift-gitops/argocd/application.yaml')); print('ArgoCD Application YAML valid')"
