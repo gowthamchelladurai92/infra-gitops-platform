@@ -1,5 +1,27 @@
 # Architecture & Standard Operating Procedures (SOPs)
 
+## Architecture diagrams
+
+- [Open the animated 3D architecture flow](architecture-flow.html)
+- [Open the static architecture diagram](architecture-diagram.svg)
+
+```mermaid
+flowchart LR
+    DEV[Developer] --> PR[GitHub pull request]
+    PR --> CI[GitHub Actions\npytest, Trivy, Checkov, Conftest]
+    CI --> GIT[main branch]
+    GIT --> ARGO[Argo CD]
+    ARGO --> OCP[OpenShift\nRoute + SCC]
+    OCP --> APP[FastAPI payment service]
+
+    TF[Terraform] --> OS[OpenStack\nNova, Neutron OVN, Cinder]
+    TF --> PVE[Proxmox VE\nVMware migration]
+    OS --> OCP
+
+    SEC[OPA, NetworkPolicy,\nlogging, audit] -. controls .-> APP
+    SEC -. controls .-> OS
+```
+
 ## 1. Hybrid Virtualization Strategy (OpenStack + VMware-to-Proxmox Migration)
 - **OpenShift Infrastructure Layer:** Provisioned on OpenStack (`Nova` compute, `Neutron` OVN private VLANs, and LUKS-encrypted `Cinder` block volumes) via modular Terraform.
 - **Legacy Workload Migration:** Provides a repeatable Terraform module (`terraform/modules/proxmox-vm`) for migrating traditional workloads off VMware ESXi onto Proxmox VE with strict VLAN tagging (`vmbr0`) and host-level firewalling.

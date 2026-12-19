@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hybrid Banking Platform - 3D Architecture Flow</title>
+  <style>
+    :root { color-scheme: dark; --cyan:#67e8f9; --green:#34d399; --violet:#a78bfa; --amber:#fbbf24; --red:#fb7185; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; font-family:Inter,Segoe UI,Arial,sans-serif; background:radial-gradient(circle at 50% 20%,#18344f,#07111f 70%); color:#f8fafc; }
+    header { height:86px; display:flex; align-items:center; justify-content:space-between; padding:0 42px; border-bottom:1px solid #334155; background:#07111fdd; backdrop-filter:blur(12px); }
+    h1 { margin:0; font-size:24px; } header p { margin:6px 0 0; color:#94a3b8; }
+    .stage { height:calc(100vh - 86px); position:relative; perspective:900px; overflow:hidden; }
+    .grid { position:absolute; inset:0; transform:rotateX(62deg) translateY(25%); transform-origin:center bottom; background-image:linear-gradient(#38bdf825 1px,transparent 1px),linear-gradient(90deg,#38bdf825 1px,transparent 1px); background-size:48px 48px; mask-image:linear-gradient(to top,#000 30%,transparent 90%); }
+    .flow { position:absolute; inset:40px 24px 30px; display:grid; grid-template-columns:1fr 1.08fr 1fr 1fr; grid-template-rows:150px 220px 170px; gap:34px 42px; transform:rotateX(2deg) rotateY(-3deg); transform-style:preserve-3d; }
+    .card { position:relative; border:1px solid #475569; border-radius:18px; padding:20px; background:linear-gradient(145deg,#1b3652,#0d2033); box-shadow:0 24px 45px #02061788, inset 0 1px #ffffff12; transform-style:preserve-3d; animation:float 5s ease-in-out infinite; }
+    .card:nth-child(2n) { animation-delay:-2.5s; }
+    .card h2 { margin:0 0 10px; font-size:17px; } .card p { margin:5px 0; color:#cbd5e1; font-size:14px; line-height:1.35; }
+    .cyan { border-color:var(--cyan); } .green { border-color:var(--green); } .violet { border-color:var(--violet); } .amber { border-color:var(--amber); } .red { border-color:var(--red); }
+    .dev { grid-column:1; grid-row:1; } .ci { grid-column:2; grid-row:1; } .gitops { grid-column:3; grid-row:1; } .openshift { grid-column:4; grid-row:1; }
+    .terraform { grid-column:1; grid-row:2; } .openstack { grid-column:2; grid-row:2; } .payment { grid-column:4; grid-row:2; }
+    .proxmox { grid-column:2; grid-row:3; } .security { grid-column:4; grid-row:3; }
+    .badge { display:inline-block; margin-top:8px; border:1px solid currentColor; border-radius:999px; padding:4px 9px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+    .arrow { position:absolute; z-index:-1; height:4px; transform-origin:left center; background:linear-gradient(90deg,transparent,var(--cyan),transparent); border-radius:99px; box-shadow:0 0 12px #67e8f9; }
+    .arrow::after { content:""; position:absolute; width:12px; height:12px; left:0; top:-4px; border-radius:50%; background:#e0f2fe; box-shadow:0 0 18px #67e8f9; animation:packet 2.4s linear infinite; }
+    .a1 { left:19%; top:13.8%; width:17%; } .a2 { left:37.5%; top:13.8%; width:13%; } .a3 { left:55%; top:13.8%; width:18%; }
+    .a4 { left:83%; top:21%; width:4px; height:22%; transform:rotate(90deg); } .a5 { left:13%; top:40%; width:18%; } .a6 { left:29%; top:44%; width:31%; }
+    .a7 { left:36%; top:62%; width:4px; height:12%; transform:rotate(90deg); } .a8 { left:83%; top:62%; width:4px; height:12%; transform:rotate(90deg); }
+    .legend { position:absolute; right:38px; bottom:22px; display:flex; gap:14px; color:#94a3b8; font-size:12px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); display:inline-block; margin-right:5px; }
+    @keyframes float { 50% { transform:translateY(-8px) translateZ(16px); } }
+    @keyframes packet { to { left:100%; } }
+    @media (max-width:900px) { body{overflow:auto}.stage{height:auto;min-height:900px}.flow{position:relative;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,150px);transform:none}.arrow,.legend{display:none}.dev{grid-column:1}.ci{grid-column:2}.gitops{grid-column:1}.openshift{grid-column:2}.terraform{grid-column:1}.openstack{grid-column:2}.payment{grid-column:1}.proxmox{grid-column:2}.security{grid-column:1}
+    }
+  </style>
+</head>
+<body>
+  <header><div><h1>Hybrid Banking Platform</h1><p>3D live architecture and deployment flow</p></div><strong style="color:#67e8f9">INTERVIEW DEMO</strong></header>
+  <main class="stage">
+    <div class="grid"></div>
+    <div class="flow">
+      <section class="card cyan dev"><h2>1 · Developer</h2><p>Application or Terraform change</p><p>Commit · Pull Request</p><span class="badge" style="color:#67e8f9">Git</span></section>
+      <section class="card cyan ci"><h2>2 · GitHub Actions</h2><p>pytest · Helm lint · Conftest</p><p>Trivy · Checkov · Terraform validate</p><span class="badge" style="color:#67e8f9">CI / Policy gate</span></section>
+      <section class="card violet gitops"><h2>3 · Argo CD</h2><p>Reads desired state from main</p><p>Sync · prune · self-heal</p><span class="badge" style="color:#a78bfa">GitOps</span></section>
+      <section class="card green openshift"><h2>4 · OpenShift</h2><p>Route and Security Context Constraints</p><p>Helm Deployment · Service</p><span class="badge" style="color:#34d399">Platform</span></section>
+      <section class="card violet terraform"><h2>Terraform</h2><p>Reusable OpenStack and Proxmox modules</p><p>Remote encrypted state · plan approval</p><span class="badge" style="color:#a78bfa">IaC</span></section>
+      <section class="card red openstack"><h2>OpenStack</h2><p>Nova compute · Neutron OVN network</p><p>Cinder encrypted volumes · RHCOS workers</p><span class="badge" style="color:#fb7185">Infrastructure</span></section>
+      <section class="card green payment"><h2>Payment Service</h2><p>FastAPI · health probe · validation</p><p>2 replicas · non-root · read-only</p><span class="badge" style="color:#34d399">Runtime</span></section>
+      <section class="card amber proxmox"><h2>Proxmox VE</h2><p>VMware migration target</p><p>VM template · VLAN 205 · host firewall</p><span class="badge" style="color:#fbbf24">Legacy workload</span></section>
+      <section class="card cyan security"><h2>Security and Operations</h2><p>OPA · network segmentation · audit logs</p><p>Prometheus · Grafana · rollback runbook</p><span class="badge" style="color:#67e8f9">Control plane</span></section>
+    </div>
+    <i class="arrow a1"></i><i class="arrow a2"></i><i class="arrow a3"></i><i class="arrow a4"></i>
+    <i class="arrow a5"></i><i class="arrow a6"></i><i class="arrow a7"></i><i class="arrow a8"></i>
+    <div class="legend"><span><i class="dot"></i>animated packet = data/deployment movement</span><span>3D lab view</span></div>
+  </main>
+</body>
+</html>

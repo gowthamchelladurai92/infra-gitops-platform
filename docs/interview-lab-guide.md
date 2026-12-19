@@ -1,5 +1,9 @@
 # Infra, OpenShift, GitOps and DevSecOps Interview Lab Guide
 
+![Hybrid Banking Platform Architecture](architecture-diagram.svg)
+
+Interactive animated view: [architecture-flow.html](architecture-flow.html)
+
 ## 1. What this project demonstrates
 
 This repository combines five interview areas:
@@ -15,6 +19,8 @@ to payment networks or use sample account data in a real PCI environment.
 
 Repository entry points:
 
+- Animated architecture: `docs/architecture-flow.html`
+- Static architecture: `docs/architecture-diagram.svg`
 - Application: `app/main.py`
 - Container: `app/Dockerfile`
 - Helm chart: `app/open-shift-gitops/charts/payment-service`
