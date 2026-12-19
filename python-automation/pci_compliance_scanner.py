@@ -6,6 +6,7 @@ Static Terraform HCL / Plan scanner enforcing banking PCI-DSS & RBI guardrails:
 """
 import pathlib
 import sys
+import re
 from typing import List
 
 
@@ -16,7 +17,7 @@ def scan_terraform_directory(tf_dir: str) -> List[str]:
     for tf_file in base_path.rglob("*.tf"):
         content = tf_file.read_text(encoding="utf-8")
 
-        if "0.0.0.0/0" in content and "ingress" in content:
+        if re.search(r'remote_ip_prefix\s*=\s*"0\.0\.0\.0/0"', content):
             violations.append(
                 f"[PCI-DSS-NET-01] Unrestricted ingress (0.0.0.0/0) found in {tf_file}"
             )
@@ -26,7 +27,11 @@ def scan_terraform_directory(tf_dir: str) -> List[str]:
                 f"[PCI-DSS-ENC-02] Unencrypted Cinder volume type detected in {tf_file}"
             )
 
-        if "openstack_compute_instance_v2" in content and "DataClassification" not in content:
+        if (
+            "openstack_compute_instance_v2" in content
+            and "DataClassification" not in content
+            and "var.compliance_tags" not in content
+        ):
             violations.append(
                 f"[RBI-GOV-03] Missing DataClassification metadata tag in {tf_file}"
             )

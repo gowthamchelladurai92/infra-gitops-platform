@@ -6,9 +6,9 @@ metadata:
 spec:
   project: core-banking
   source:
-    repoURL: https://github.com
+    repoURL: https://github.com/gowthamchelladurai92/infra-gitops-platform.git
     targetRevision: main
-    path: openshift-gitops/charts/payment-service
+    path: app/open-shift-gitops/charts/payment-service
     helm:
       valueFiles:
         - values.yaml

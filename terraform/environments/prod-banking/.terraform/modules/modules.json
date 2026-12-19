@@ -1,0 +1,1 @@
+{"Modules":[{"Key":"","Source":"","Dir":"."},{"Key":"legacy_core_migrated_vm","Source":"../../modules/proxmox-vm","Dir":"../../modules/proxmox-vm"},{"Key":"ocp_openstack_workers","Source":"../../modules/openstack-compute","Dir":"../../modules/openstack-compute"}]}

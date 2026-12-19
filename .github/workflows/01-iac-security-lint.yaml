@@ -6,7 +6,7 @@ on:
     paths:
       - 'terraform/**'
       - 'python-automation/**'
-      - '.github/workflows/01-iac-security-lint.yml'
+      - '.github/workflows/01-iac-security-lint.yaml'
   pull_request:
     branches: [ main ]
     paths:

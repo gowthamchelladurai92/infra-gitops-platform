@@ -1,27 +1,15 @@
-from fastapi.testclient import TestClient
-from main import app
+FROM python:3.12-slim
 
-client = TestClient(app)
+WORKDIR /app
 
-def test_health():
-    res = client.get("/healthz")
-    assert res.status_code == 200
-    assert res.json()["status"] == "healthy"
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-def test_standard_payment():
-    res = client.post("/api/v1/payments/validate", json={
-        "account_id": "ACC12345678",
-        "amount": 1500.00,
-        "currency": "INR"
-    })
-    assert res.status_code == 200
-    assert res.json()["status"] == "APPROVED"
+COPY main.py .
 
-def test_high_value_rbi_hold():
-    res = client.post("/api/v1/payments/validate", json={
-        "account_id": "ACC12345678",
-        "amount": 750000.00,
-        "currency": "INR"
-    })
-    assert res.status_code == 200
-    assert res.json()["status"] == "HOLD_FOR_AML_REVIEW"
+RUN useradd --create-home --uid 1001 appuser
+USER 1001
+
+EXPOSE 8080
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]

@@ -32,3 +32,8 @@ resource "proxmox_virtual_environment_vm" "migrated_banking_vm" {
     firewall = true
   }
 }
+
+output "migrated_banking_vm" {
+  description = "Provisioned migrated banking virtual machine"
+  value       = proxmox_virtual_environment_vm.migrated_banking_vm
+}

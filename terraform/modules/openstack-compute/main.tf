@@ -49,3 +49,8 @@ resource "openstack_compute_instance_v2" "ocp_worker" {
     delete_on_termination = true
   }
 }
+
+output "ocp_worker" {
+  description = "Provisioned OpenShift worker instances"
+  value       = openstack_compute_instance_v2.ocp_worker
+}
