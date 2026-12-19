@@ -1,2 +1,9 @@
-# infra-gitops-platform
-This includes Openshift-specific constructs (Route, strict securitycontext compatible with Openshift's default restricted-v2 SCC, NetworkPolicy), PCI-DSS Policy-as-code , and declarative ArgoCD .
+# Financial Infrastructure & OpenShift GitOps Platform (`fin-infra-gitops-platform`)
+
+Production-style DevSecOps and Infrastructure-as-Code reference architecture designed for regulated banking workloads (PCI-DSS / RBI compliance).
+
+## Architecture Overview
+- **Infrastructure as Code (`terraform/`):** Reusable modules for OpenStack (Nova, Neutron OVN, LUKS-encrypted Cinder volumes) and Proxmox VE (VMware ESXi migration target).
+- **Python Platform Automation (`python-automation/`):** Unit-tested Python CLI tools for OpenStack quota capacity auditing and static PCI-DSS/RBI compliance scanning.
+- **OpenShift GitOps & App (`app/`, `openshift-gitops/`):** FastAPI payment validation service packaged for OpenShift `restricted-v2` SCC (arbitrary UID, read-only root filesystem), deployed via Helm + ArgoCD, and gated by OPA Conftest policies.
+- **CI/CD Pipelines (`.github/workflows/`):** Automated linting, Trivy CVE scanning, Checkov security validation, and policy enforcement on every push and pull request.
